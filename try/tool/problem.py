@@ -20,7 +20,7 @@ def merge_pickles() -> str:
     try:
         # 병합할 pickle 파일 목록
         pickle_files = ["data1.pkl", "data2.pkl", "data3.pkl"]
-        dataframes = []
+        all_data = []
 
         # 각 pickle 파일 읽기
         for file_name in pickle_files:
@@ -29,12 +29,21 @@ def merge_pickles() -> str:
                 return f"Error: {file_path} does not exist."
 
             with open(file_path, 'rb') as f:
-                df = pickle.load(f)
-                dataframes.append(df)
-                print(f"Loaded {file_name}: {len(df)} rows")
+                data = pickle.load(f)
 
-        # 데이터프레임 병합
-        merged_df = pd.concat(dataframes, ignore_index=True)
+                # list of dicts인 경우
+                if isinstance(data, list):
+                    all_data.extend(data)
+                    print(f"Loaded {file_name}: {len(data)} rows")
+                # DataFrame인 경우
+                elif isinstance(data, pd.DataFrame):
+                    all_data.extend(data.to_dict('records'))
+                    print(f"Loaded {file_name}: {len(data)} rows")
+                else:
+                    return f"Error: Unsupported data type in {file_name}: {type(data)}"
+
+        # DataFrame으로 변환
+        merged_df = pd.DataFrame(all_data)
 
         # 병합된 데이터를 data.pickle로 저장
         output_path = os.path.join(DATA_DIR, "data.pickle")
