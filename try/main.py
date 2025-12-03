@@ -9,6 +9,9 @@ from langchain_openai import ChatOpenAI
 from langchain.agents import AgentExecutor, create_openai_tools_agent
 from langchain.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain import hub
+# Tools
+from tool.problem import merge_pickles, filter_negative_reviews
+
 
 # Tools
 #from tool.problem import 
@@ -21,7 +24,8 @@ llm = ChatOpenAI(
     api_key=openai_api_key,
     temperature=0)
 
-tools = []
+tools = [merge_pickles, filter_negative_reviews]
+
 
 # Prompt - 원하면 추가 작성 가능
 prompt = ChatPromptTemplate.from_messages([
